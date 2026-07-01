@@ -1,0 +1,20 @@
+@echo off
+
+mkdir wordpress-plugin\custom-builder\includes
+mkdir wordpress-plugin\custom-builder\admin\views
+mkdir wordpress-plugin\custom-builder\api
+mkdir wordpress-plugin\custom-builder\frontend
+mkdir wordpress-plugin\custom-builder\widgets\Heading
+mkdir wordpress-plugin\custom-builder\controls
+mkdir wordpress-plugin\custom-builder\templates
+mkdir wordpress-plugin\custom-builder\storage
+mkdir wordpress-plugin\custom-builder\theme-builder
+mkdir wordpress-plugin\custom-builder\woocommerce
+mkdir wordpress-plugin\custom-builder\assets\css
+mkdir wordpress-plugin\custom-builder\assets\js
+mkdir wordpress-plugin\custom-builder\assets\icons
+mkdir wordpress-plugin\custom-builder\assets\fonts
+mkdir wordpress-plugin\custom-builder\assets\images
+
+echo Done!
+pause
