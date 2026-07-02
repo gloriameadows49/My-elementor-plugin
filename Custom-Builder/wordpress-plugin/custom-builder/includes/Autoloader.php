@@ -1,26 +1,42 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CustomBuilder\Includes;
 
-class Autoloader {
+defined('ABSPATH') || exit;
 
-    public static function register() {
-        spl_autoload_register([self::class, 'load']);
+final class Autoloader
+{
+    private const PREFIX = 'CustomBuilder\\';
+
+    public static function register(): void
+    {
+        spl_autoload_register(
+            [self::class, 'autoload'],
+            true,
+            true
+        );
     }
 
-    public static function load($class) {
-
-        if (strpos($class, 'CustomBuilder') !== 0) {
+    private static function autoload(string $class): void
+    {
+        if (!str_starts_with($class, self::PREFIX)) {
             return;
         }
 
-        $class = str_replace('CustomBuilder\\', '', $class);
-        $class = str_replace('\\', '/', $class);
+        $relative = substr($class, strlen(self::PREFIX));
 
-        $path = plugin_dir_path(__DIR__) . $class . '.php';
+        if ($relative === false) {
+            return;
+        }
 
-        if (file_exists($path)) {
-            require_once $path;
+        $relative = str_replace('\\', DIRECTORY_SEPARATOR, $relative);
+
+        $file = CB_PLUGIN_DIR . $relative . '.php';
+
+        if (is_readable($file)) {
+            require_once $file;
         }
     }
 }

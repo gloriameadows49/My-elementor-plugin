@@ -1,36 +1,31 @@
 <?php
 
-namespace CustomBuilder\Api;
-
-class RestApi {
-
-    public function register() {
-        add_action('rest_api_init', [$this, 'routes']);
-    }
-
-    public function routes() {
-
-        (new SavePage())->register();
-        (new LoadPage())->register();
-        (new UpdatePage())->register();
-        (new DeletePage())->register();
-    }
-}
-
-
-<?php
+declare(strict_types=1);
 
 namespace CustomBuilder\Api;
 
 use CustomBuilder\Api\Controllers\PageController;
 
-class RestApi {
+defined('ABSPATH') || exit;
 
-    public function register() {
+final class RestApi
+{
+    /**
+     * Register REST API.
+     */
+    public function register(): void
+    {
+        add_action(
+            'rest_api_init',
+            [$this, 'registerRoutes']
+        );
+    }
 
-        add_action('rest_api_init', function () {
-
-            (new PageController())->register_routes();
-        });
+    /**
+     * Register all REST routes.
+     */
+    public function registerRoutes(): void
+    {
+        (new PageController())->registerRoutes();
     }
 }

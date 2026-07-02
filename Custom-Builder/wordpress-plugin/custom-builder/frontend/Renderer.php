@@ -1,102 +1,77 @@
 <?php
 
-namespace CustomBuilder\Frontend;
+declare(strict_types=1);
+
+namespace CustomBuilder\Renderer;
 
 use CustomBuilder\Widgets\WidgetRegistry;
+use JsonException;
 
-class Renderer {
+defined('ABSPATH') || exit;
 
-    public function render($json) {
+final class Renderer
+{
+    /**
+     * Render builder data.
+     */
+    public function render(array|string $data): string
+    {
+        if (is_string($data)) {
+            try {
+                $data = json_decode(
+                    $data,
+                    true,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
+            } catch (JsonException) {
+                return '';
+            }
+        }
 
-        $data = json_decode($json, true);
+        if (! is_array($data)) {
+            return '';
+        }
 
-        if (!is_array($data)) return '';
+        $widgets = $data['widgets'] ?? [];
 
-        return $this->render_nodes($data['widgets'] ?? []);
+        if (! is_array($widgets)) {
+            return '';
+        }
+
+        return $this->renderNodes($widgets);
     }
 
-    private function render_nodes($nodes) {
-
+    /**
+     * Render widget tree.
+     */
+    private function renderNodes(array $nodes): string
+    {
         $html = '';
 
         foreach ($nodes as $node) {
 
+            if (! is_array($node)) {
+                continue;
+            }
+
             $type = $node['type'] ?? '';
             $settings = $node['settings'] ?? [];
 
-            $html .= WidgetRegistry::render($type, $settings);
+            if (
+                ! is_string($type) ||
+                $type === '' ||
+                ! is_array($settings)
+            ) {
+                continue;
+            }
+
+            $html .= WidgetRegistry::render(
+                $type,
+                $settings
+            );
         }
 
         return $html;
-    }
-
-
-
-<?php
-
-class Renderer {
-
-    public function render(int $post_id): string {
-
-        $tree_json = get_post_meta($post_id, '_builder_tree', true);
-
-        if (empty($tree_json)) {
-            return '';
-        }
-
-        $tree = json_decode($tree_json, true);
-
-        if (!is_array($tree)) {
-            return '';
-        }
-
-        // Cache key
-        $cache_key = 'builder_assets_' . $post_id;
-        $cached = get_transient($cache_key);
-
-        if ($cached) {
-            $this->enqueue($cached);
-            return $this->render_tree($tree);
-        }
-
-        $builder = new AssetBuilder(
-            new TreeScanner(),
-            new WidgetResolver(),
-            new AssetRegistry()
-        );
-
-        $assets = $builder->build($tree);
-
-        set_transient($cache_key, $assets, HOUR_IN_SECONDS);
-
-        $this->enqueue($assets);
-
-        return $this->render_tree($tree);
-    }
-
-    private function enqueue(AssetRegistry $assets): void {
-
-        foreach ($assets->get_css() as $asset) {
-            wp_enqueue_style(
-                'builder-' . md5($asset['src']),
-                $asset['src'],
-                [],
-                BUILDER_VERSION
-            );
-        }
-
-        foreach ($assets->get_js() as $asset) {
-            wp_enqueue_script(
-                'builder-' . md5($asset['src']),
-                $asset['src'],
-                [],
-                BUILDER_VERSION,
-                true
-            );
-        }
-    }
-
-    private function render_tree(array $tree): string {
-        return ''; // existing renderer logic stays unchanged
     }
 }

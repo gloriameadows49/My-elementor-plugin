@@ -1,29 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CustomBuilder\Includes;
 
-use CustomBuilder\Includes\Capabilities;
+use CustomBuilder\Admin\Admin;
+use CustomBuilder\Api\RestApi;
+use CustomBuilder\Frontend\Frontend;
 
-class Plugin {
+defined('ABSPATH') || exit;
 
-    public function init() {
-
-        Autoloader::register();
-
-        register_activation_hook(__FILE__, [$this, 'activate']);
-
-        $this->load_modules();
+final class Plugin
+{
+    public function init(): void
+    {
+        $this->loadModules();
     }
 
-    public function activate() {
+    private function loadModules(): void
+    {
+        (new Admin())->init();
+        (new Frontend())->init();
+        (new RestApi())->register();
+    }
 
+    public function activate(): void
+    {
         Capabilities::register();
     }
 
-    private function load_modules() {
-
-        (new \CustomBuilder\Admin\Admin())->init();
-        (new \CustomBuilder\Frontend\Frontend())->init();
-        (new \CustomBuilder\Api\RestApi())->register();
-    }
+    public function deactivate(): void
+{
+    Capabilities::unregister();
+}
 }
